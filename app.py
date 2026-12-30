@@ -4,7 +4,7 @@ from groq import Groq
 # Seitenkonfiguration festlegen
 st.set_page_config(
     page_title="Lumina Code KI",
-    page_icon="",
+    page_icon="✨",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -129,7 +129,7 @@ texts = {
         "modes": ["Mentor pedagógico (Consejos)", "Depurador directo", "Optimizador de código"],
         "level_label": "Nivel de dificultad:", "levels": ["Principiante", "Intermedio", "Experto"],
         "new_chat_btn": "Nueva discusión", "reset_btn": "Restablecer sesión",
-        "history_title": "Historial de chats", "delete_chat": "Elimina",
+        "history_title": "Historial de chats", "delete_chat": "Eliminar",
         "status_title": "Estado del sistema", "status_ok": "Clave API detectada y lista.", "status_warn": "Por favor introduce tu clave API Groq.",
         "hero_title": "Lumina Code KI", "hero_sub": "Tu mentor de código inteligente impulsado por IA para un aprendizaje profundo.",
         "card_code_title": "Código fuente y consulta", "lang_label": "Lenguaje de programación / consulta:",
@@ -138,7 +138,7 @@ texts = {
         "err_no_code": "¡Introduce algo de código primero!", "spinner_analyze": "Lumina está analizando el código...",
         "chat_input_ph": "Haz una pregunta sobre el código o el análisis...", "spinner_think": "Lumina está pensando...",
         "reflection_title": "Reflexión y conclusión", "reflection_ph": "Hoy he aprendido que...",
-        "reflection_btn": "Enviar reflexión et obtener palabra de cierre", "reflection_warn": "Por favor escribe brevemente lo que has aprendido.",
+        "reflection_btn": "Enviar reflexión y obtener palabra de cierre", "reflection_warn": "Por favor escribe brevemente lo que has aprendido.",
         "spinner_feedback": "Lumina está formulando la declaración final...",
         "success_feedback": "¡Buen trabajo! Aquí tienes la palabra de cierre de tu mentor:",
         "info_init": "Introduce tu clave API, pega tu código a la izquierda y haz clic en 'Analizar y comprender el código'.",
@@ -191,7 +191,15 @@ with st.sidebar:
                     st.session_state.saved_sessions.pop(idx)
                     st.rerun()
     else:
-        st.caption("Aucune discussion sauvegardée." if lang_choice=="Français" else "Keine gespeicherten Chats." if lang_choice=="Deutsch" else "No saved chats." if lang_choice=="English" else "Nessuna chat salvata." if lang_choice=="Italiano" else "暂无保存的对话。" if lang_choice=="中文" else "No hay chats guardados.")
+        empty_labels = {
+            "Français": "Aucune discussion sauvegardée.",
+            "Deutsch": "Keine gespeicherten Chats.",
+            "English": "No saved chats.",
+            "Italiano": "Nessuna chat salvata.",
+            "中文": "暂无保存的对话。",
+            "Español": "No hay chats guardados."
+        }
+        st.caption(empty_labels[lang_choice])
 
     st.markdown("---")
     st.markdown(f"### {t['status_title']}")
@@ -200,42 +208,48 @@ with st.sidebar:
     else:
         st.warning(t["status_warn"])
 
-# --- FARBKONFIGURATION (SIDEBAR IMMER HELL, BEREICH IM DUNKELMODUS DUNKEL) ---
+# --- FARBKONFIGURATION ---
 if is_dark:
     bg_gradient = "linear-gradient(135deg, #050811 0%, #0f172a 50%, #020617 100%)"
-    text_color = "#ffffff"
+    text_color = "#f8fafc"
     sub_color = "#94a3b8"
-    card_bg = "#0f172a"
-    card_border = "1px solid #334155"
-    code_bg = "#334155"
+    code_bg = "#1e293b"
     code_text = "#38bdf8"
     input_bg = "#1e293b"
     input_border = "#475569"
-
+    placeholder_color = "#94a3b8"
     sidebar_bg = "#ffffff"
-    sidebar_text = "#1e293b"
+    sidebar_text = "#0f172a"
 else:
     bg_gradient = "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%)"
-    text_color = "#1e293b"
-    sub_color = "#64748b"
-    card_bg = "#ffffff"
-    card_border = "1px solid #cbd5e1"
+    text_color = "#0f172a"
+    sub_color = "#475569"
     code_bg = "#e2e8f0"
-    code_text = "#0284c7"
+    code_text = "#0369a1"
     input_bg = "#ffffff"
     input_border = "#cbd5e1"
-
-    sidebar_bg = "#f1f5f9"
-    sidebar_text = "#1e293b"
+    placeholder_color = "#64748b"
+    sidebar_bg = "#f8fafc"
+    sidebar_text = "#0f172a"
 
 st.markdown(f"""
     <style>
     .stApp {{
         background: {bg_gradient};
+        color: {text_color};
     }}
 
     [data-testid="stSidebar"] {{
-        background-color: {sidebar_bg} !important;
+        background-color: {sidebar_bg};
+    }}
+
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 {{
+        color: {sidebar_text};
     }}
 
     footer {{visibility: hidden;}}
@@ -259,57 +273,49 @@ st.markdown(f"""
         margin: 0 auto 1rem auto;
     }}
 
-    .glass-card {{
-        background: {card_bg};
-        border: {card_border};
-        border-radius: 20px;
-        padding: 20px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-        margin-bottom: 20px;
+    .stApp .main label,
+    .stApp .main h1,
+    .stApp .main h2,
+    .stApp .main h3,
+    .stApp .main p {{
+        color: {text_color};
     }}
 
-    .glass-card *, .stApp p:not([data-testid="stSidebar"] p), .stApp span:not([data-testid="stSidebar"] span), .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
-    div[data-testid="stMarkdownContainer"] *,
-    .stChatMessage * {{
-        color: {text_color} !important;
+    .stApp .main textarea,
+    .stApp .main input {{
+        background-color: {input_bg};
+        color: {text_color};
+        border-color: {input_border};
     }}
 
-    [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] div, [data-testid="stSidebar"] input {{
-        color: {sidebar_text} !important;
-    }}
-
-    textarea, input:not([data-testid="stSidebar"] input) {{
-        background-color: {input_bg} !important;
-        color: {text_color} !important;
-        border-color: {input_border} !important;
+    .stApp .main textarea::placeholder,
+    .stApp .main input::placeholder {{
+        color: {placeholder_color};
+        opacity: 1;
     }}
 
     .stChatMessage code {{
-        background-color: {code_bg} !important;
-        color: {code_text} !important;
+        background-color: {code_bg};
+        color: {code_text};
         padding: 2px 6px;
         border-radius: 4px;
         font-size: 0.9em;
     }}
 
-    div[data-testid="stAlert"] * {{
-        color: #0f172a !important;
-    }}
-
-    .stButton>button {{
+    .stButton > button {{
         width: 100%;
         background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-        color: white !important;
+        color: #ffffff;
         font-weight: 700;
         border-radius: 12px;
         padding: 0.75rem 1rem;
         border: none;
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        transition: all 0.25s ease;
     }}
-    .stButton>button:hover {{
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(168, 85, 247, 0.6);
+    .stButton > button:hover {{
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(168, 85, 247, 0.5);
     }}
     </style>
 """, unsafe_allow_html=True)
@@ -326,17 +332,12 @@ st.markdown(f"""
 col_left, col_right = st.columns([1, 1], gap="large")
 
 with col_left:
-    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
     st.markdown(f"### {t['card_code_title']}")
     language = st.selectbox(t["lang_label"], ["SQL", "Python", "C", "C++", "Java", "JavaScript", "TypeScript"])
     st.session_state.user_code = st.text_area("Code input:", height=250, value=st.session_state.user_code, label_visibility="collapsed")
-
     analyze_btn = st.button(t["analyze_btn"])
-    st.markdown('</div>', unsafe_allow_html=True)
 
 with col_right:
-    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-
     col_chat_head1, col_chat_head2 = st.columns([2, 1])
     with col_chat_head1:
         st.markdown(f"### {t['card_chat_title']}")
@@ -397,7 +398,6 @@ with col_right:
             except Exception as e:
                 st.error(f"Error: {e}")
 
-    # Chatverlauf anzeigen
     if len(st.session_state.messages) > 1:
         for message in st.session_state.messages:
             if message["role"] == "assistant":
@@ -407,7 +407,6 @@ with col_right:
                 with st.chat_message("user"):
                     st.markdown(message["content"])
 
-        # --- NACHFRAGEFELD FÜR WEITERE FRAGEN ---
         if groq_api_key and not st.session_state.reflection_done:
             if follow_up := st.chat_input(t["chat_input_ph"]):
                 st.session_state.messages.append({"role": "user", "content": follow_up})
@@ -428,7 +427,6 @@ with col_right:
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-        # --- LERNREFLEXION ---
         st.markdown("---")
         st.markdown(f"### {t['reflection_title']}")
         user_reflection = st.text_area("Reflection input:", placeholder=t["reflection_ph"], key="reflection_input", label_visibility="collapsed")
@@ -463,8 +461,6 @@ with col_right:
 
     else:
         st.info(t["info_init"])
-
-    st.markdown('</div>', unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
 st.markdown(f"<p style='text-align: center; color: {sub_color}; font-size: 0.85rem;'>{t['footer']}</p>", unsafe_allow_html=True)
